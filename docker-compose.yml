@@ -1,0 +1,39 @@
+# Un solo comando: docker compose up --build   →   http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: secureflow
+      POSTGRES_USER: secureflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo-para-uso-local}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secureflow -d secureflow"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://secureflow:${POSTGRES_PASSWORD:-solo-para-uso-local}@db:5432/secureflow
+      SECUREFLOW_INGEST_TOKEN: ${SECUREFLOW_INGEST_TOKEN:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_REPOS: ${GITHUB_REPOS:-}
+      SECUREFLOW_SEED_DEMO: ${SECUREFLOW_SEED_DEMO:-/srv/demo-fixtures}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  dbdata:

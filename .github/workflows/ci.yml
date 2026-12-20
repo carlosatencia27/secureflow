@@ -1,0 +1,60 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]" -r backend/requirements.txt
+      - run: pytest -q
+
+  scanners-end-to-end:
+    # Corre Semgrep, Gitleaks y Trivy de verdad sobre demo/vulnerable-app (debe bloquear) y demo/fixed-app (debe pasar)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]" -r backend/requirements.txt
+      - run: pytest -q -m docker
+        env:
+          SECUREFLOW_DOCKER_TESTS: "1"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker compose up -d --build --wait
+      - run: |
+          curl -fsS -o health.json http://127.0.0.1:8080/api/health
+          curl -fsS -o summary.json http://127.0.0.1:8080/api/summary
+          python3 -c 'import json; assert json.load(open("summary.json"))["runs"] > 0'
+      - if: always()
+        run: docker compose logs --no-color | tail -100

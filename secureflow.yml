@@ -1,0 +1,13 @@
+# Política de SecureFlow para este mismo repositorio.
+version: 1
+block:
+  secrets: true
+  severities: [critical, high]
+  dependencies_only_if_fixable: true
+  code_min_confidence: medium
+# demo/ y tests/fixtures/ tienen fallas PUESTAS A PROPÓSITO para las pruebas y la demo.
+ignore_paths:
+  - "demo/**"
+  - "tests/fixtures/**"
+max_exception_days: 90
+exceptions: []
