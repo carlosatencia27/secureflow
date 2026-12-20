@@ -36,6 +36,7 @@ class Finding:
     installed_version: str | None = None
     fix: str | None = None  # versión que corrige o texto de remedio
     url: str | None = None
+    cvss: float | None = None  # puntaje base CVSS v3 (NVD si existe; si no, el del proveedor)
 
     def to_dict(self) -> dict:
         d = asdict(self)

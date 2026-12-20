@@ -25,6 +25,7 @@ class FindingIn(BaseModel):
     installed_version: str | None = Field(default=None, max_length=100)
     fix: str | None = Field(default=None, max_length=2000)
     cve: str | None = Field(default=None, max_length=64)
+    cvss: float | None = Field(default=None, ge=0, le=10)
 
 
 class Context(BaseModel):

@@ -51,7 +51,8 @@ def create_app(database_url: str | None = None, github_client=None) -> FastAPI:
                   decision=report.decision, blocking=report.summary.blocking, waived=report.summary.waived,
                   info=report.summary.info, ignored=report.summary.ignored, source=source,
                   **{k: int(sev.get(k, 0)) for k in SEVERITIES})
-        run.findings = [FindingRow(**f.model_dump()) for f in report.findings]
+        # cvss viaja en report.json para VulnTrack; el panel de SecureFlow no lo usa (sin migrar la tabla)
+        run.findings = [FindingRow(**f.model_dump(exclude={"cvss"})) for f in report.findings]
         s.add(run)
         s.commit()
         return run, True

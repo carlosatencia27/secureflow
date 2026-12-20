@@ -42,6 +42,7 @@ def test_trivy_vulns_have_fix_and_package_and_misconfigs_are_config():
     assert len(deps) == 11
     flask = [f for f in deps if f.cve == "CVE-2018-1000656"][0]
     assert flask.package == "flask" and flask.installed_version == "0.12.2"
+    assert flask.cvss == 7.5
     assert flask.fix == "0.12.3" and flask.severity == "high"
     assert {f.rule_id for f in configs} >= {"DS-0002"}
     assert all(f.file == "Dockerfile" for f in configs)

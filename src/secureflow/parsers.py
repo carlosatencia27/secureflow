@@ -109,6 +109,17 @@ def parse_gitleaks(data, root: str | None = None) -> list[Finding]:
     return out
 
 
+def _cvss(data) -> float | None:
+    """Trivy trae CVSS por fuente: se prefiere NVD y si no hay, el primer proveedor con puntaje v3."""
+    if not isinstance(data, dict):
+        return None
+    for src in ["nvd", *sorted(k for k in data if k != "nvd")]:
+        score = (data.get(src) or {}).get("V3Score")
+        if isinstance(score, (int, float)) and 0 <= score <= 10:
+            return float(score)
+    return None
+
+
 def parse_trivy(data, root: str | None = None) -> list[Finding]:
     if not isinstance(data, dict):
         raise ParseError("Trivy: se esperaba un objeto JSON")
@@ -134,6 +145,7 @@ def parse_trivy(data, root: str | None = None) -> list[Finding]:
                     installed_version=v.get("InstalledVersion"),
                     fix=v.get("FixedVersion") or None,
                     url=v.get("PrimaryURL"),
+                    cvss=_cvss(v.get("CVSS")),
                 )
             )
         for m in res.get("Misconfigurations") or []:
