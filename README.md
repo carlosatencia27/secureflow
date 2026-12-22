@@ -153,3 +153,7 @@ Las salidas de los escáneres en `tests/fixtures/` son **reales**, generadas con
 ## Licencia
 
 MIT. Probado solo sobre código propio y apps de demostración; no lo uses para escanear repos de terceros sin permiso.
+
+---
+
+**Created By: Carlos Atencia**
