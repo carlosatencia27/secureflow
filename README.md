@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/carlosatencia27/secureflow/actions/workflows/ci.yml/badge.svg)](https://github.com/carlosatencia27/secureflow/actions/workflows/ci.yml) [![SecureFlow](https://github.com/carlosatencia27/secureflow/actions/workflows/secureflow.yml/badge.svg)](https://github.com/carlosatencia27/secureflow/actions/workflows/secureflow.yml)
 
+> **In English:** a DevSecOps gate for pull requests. It runs Semgrep, Gitleaks and Trivy, merges their findings into one format, and a policy file decides whether the PR can be merged. Includes a dashboard with trends. Python, PostgreSQL, TypeScript, Docker and GitHub Actions.
+
 **Pipeline DevSecOps para Pull Requests.** Ejecuta Semgrep (código), Gitleaks (secretos) y Trivy
 (dependencias y contenedores), une sus resultados en un solo formato y decide si el PR se puede fusionar.
 Incluye un panel con la tendencia de hallazgos.
